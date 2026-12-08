@@ -1410,7 +1410,9 @@ function displayBookings(bookings) {
             const row = document.createElement('tr');
             const paymentStatus = getPaymentStatus(booking);
             const status = booking.booking_status || 'confirmed';
-            const guestCount = Number(booking.adults || 0) + Number(booking.children || 0);
+            const adults = Number(booking.adults || 0);
+            const children = Number(booking.children || 0);
+            const guestCount = adults + children;
             const total = booking.total_due ?? booking.total_amount ?? 0;
             const tag = category === 'present' ? 'In-house now' : category === 'upcoming' && index === 0 ? 'Next arrival' : '';
             row.innerHTML = `
@@ -1419,7 +1421,7 @@ function displayBookings(bookings) {
               <td>${safeText(formatDate(booking.check_in))}</td>
               <td>${safeText(formatDate(booking.check_out))}</td>
               <td>${Number(booking.number_of_nights)||0}</td>
-              <td>${guestCount}</td>
+              <td><strong>${guestCount}</strong><div style="font-size:12px;color:var(--muted);white-space:nowrap;margin-top:4px">${adults} ${adults === 1 ? "Adult" : "Adults"} · ${children} ${children === 1 ? "Child" : "Children"}</div></td>
               <td class="amount">${money(total)}</td>
               <td><span class="status ${statusClass(status)}">${safeText(status)}</span></td>
               <td><span class="payment-badge ${paymentStatus.className}">${safeText(paymentStatus.label)}</span></td>
