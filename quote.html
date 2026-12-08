@@ -254,8 +254,16 @@
       </div>
 
       <div>
-        <label>Number of Guests</label>
-        <input type="number" id="guests" min="1" max="6" value="2">
+        <label for="adults">Number of Adults</label>
+        <input type="number" id="adults" min="0" max="6" step="1" value="2">
+      </div>
+      <div>
+        <label for="children">Number of Children</label>
+        <input type="number" id="children" min="0" max="6" step="1" value="0">
+      </div>
+      <div>
+        <label for="guests">Total Number of Guests</label>
+        <input type="number" id="guests" min="1" max="6" value="2" readonly style="background:#f5f6f4">
       </div>
 
     </div>
@@ -386,6 +394,17 @@ const nightlyRate = document.getElementById("nightlyRate");
 const extras = document.getElementById("extras");
 const discount = document.getElementById("discount");
 const saveQuoteButton = document.getElementById("saveQuote");
+const adultsInput = document.getElementById("adults");
+const childrenInput = document.getElementById("children");
+const guestsInput = document.getElementById("guests");
+
+function updateGuestTotal() {
+  guestsInput.value = Number(adultsInput.value) + Number(childrenInput.value);
+}
+adultsInput.addEventListener("input", updateGuestTotal);
+childrenInput.addEventListener("input", updateGuestTotal);
+updateGuestTotal();
+
 // ========================================
 // EDIT EXISTING QUOTE MODE
 // ========================================
@@ -419,7 +438,9 @@ async function loadQuoteForEditing() {
 document.getElementById("guestName").value = quote.guest_name || "";
 document.getElementById("guestPhone").value = quote.contact_number || "";
 document.getElementById("guestEmail").value = quote.email || "";
-document.getElementById("guests").value = quote.adults || 1;
+adultsInput.value = quote.adults ?? 1;
+childrenInput.value = quote.children ?? 0;
+updateGuestTotal();
 
 // Stay details
 document.getElementById("checkIn").value = quote.check_in || "";
@@ -676,8 +697,16 @@ saveQuoteButton.addEventListener("click", async function () {
   const guestEmail =
     document.getElementById("guestEmail").value.trim();
 
-  const guests =
-    Number(document.getElementById("guests").value) || 1;
+  const adults = Number(adultsInput.value);
+  const children = Number(childrenInput.value);
+  const guests = adults + children;
+
+  if (adultsInput.value.trim() === "" || childrenInput.value.trim() === "" ||
+      !Number.isInteger(adults) || !Number.isInteger(children) ||
+      adults < 0 || children < 0 || guests < 1 || guests > 6) {
+    alert("Please enter valid adult and child counts. Total guests must be between 1 and 6.");
+    return;
+  }
 
   if (!guestName) {
     alert("Please enter the guest's name.");
@@ -714,8 +743,8 @@ const quoteData = {
   guest_name: guestName,
   contact_number: guestPhone,
   email: guestEmail,
-  adults: guests,
-  children: 0,
+  adults: adults,
+  children: children,
   check_in: checkIn.value,
   check_out: checkOut.value,
   number_of_nights: values.numberOfNights,
