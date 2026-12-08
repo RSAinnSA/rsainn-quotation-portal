@@ -430,9 +430,10 @@ body {
     background: white;
     width: 100%;
     max-width: 520px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
     border-radius: 14px;
     box-shadow: 0 20px 50px rgba(0,0,0,.25);
-    overflow: hidden;
 }
 
 .modal-header {
@@ -648,6 +649,11 @@ body {
                     <span class="detail-value" id="children">0</span>
                 </div>
 
+                <div class="detail-row">
+                    <span class="detail-label"><strong>Total Guests</strong></span>
+                    <span class="detail-value" id="totalGuests">0</span>
+                </div>
+
             </div>
 
             <div class="card">
@@ -838,7 +844,8 @@ body {
                     <input
                         type="number"
                         id="editAdults"
-                        min="1"
+                        min="0"
+                        max="6"
                         step="1"
                     >
                 </div>
@@ -852,10 +859,16 @@ body {
                         type="number"
                         id="editChildren"
                         min="0"
+                        max="6"
                         step="1"
                     >
                 </div>
 
+            </div>
+
+            <div class="form-group">
+                <label for="editTotalGuests">Total Guests (maximum 6)</label>
+                <input type="number" id="editTotalGuests" readonly>
             </div>
 
             <div class="grid" style="margin-bottom:0;">
@@ -1283,6 +1296,8 @@ function displayBooking() {
     ).textContent =
         booking.children || 0;
 
+    document.getElementById("totalGuests").textContent =
+        Number(booking.adults || 0) + Number(booking.children || 0);
 
     document.getElementById(
         "checkIn"
@@ -1925,6 +1940,15 @@ async function deleteBooking() {
    EDIT BOOKING
 ========================= */
 
+function updateEditGuestTotal() {
+    const adults = Number(document.getElementById("editAdults").value || 0);
+    const children = Number(document.getElementById("editChildren").value || 0);
+    document.getElementById("editTotalGuests").value = adults + children;
+}
+
+document.getElementById("editAdults").addEventListener("input", updateEditGuestTotal);
+document.getElementById("editChildren").addEventListener("input", updateEditGuestTotal);
+
 function openEditBookingModal() {
 
     if (!currentBooking) {
@@ -1939,10 +1963,12 @@ function openEditBookingModal() {
         currentBooking.contact_number || "";
 
     document.getElementById("editAdults").value =
-        currentBooking.adults || 1;
+        currentBooking.adults ?? 1;
 
     document.getElementById("editChildren").value =
-        currentBooking.children || 0;
+        currentBooking.children ?? 0;
+
+    updateEditGuestTotal();
 
     document.getElementById("editCheckIn").value =
         currentBooking.check_in || "";
@@ -2084,17 +2110,11 @@ async function saveBookingChanges() {
         return;
     }
 
-    if (!adults || adults < 1) {
-        alert(
-            "A booking must have at least one adult."
-        );
-        return;
-    }
-
-    if (children < 0) {
-        alert(
-            "Children cannot be less than zero."
-        );
+    if (document.getElementById("editAdults").value.trim() === "" ||
+        document.getElementById("editChildren").value.trim() === "" ||
+        !Number.isInteger(adults) || !Number.isInteger(children) ||
+        adults < 0 || children < 0 || adults + children < 1 || adults + children > 6) {
+        alert("Please enter valid adult and child counts. Total guests must be between 1 and 6.");
         return;
     }
 
