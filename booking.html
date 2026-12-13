@@ -968,7 +968,7 @@ body {
                     <input type="checkbox" id="finalPayout" style="width:auto;">
                     100% Paid – Final Payout
                 </label>
-                <small style="color:var(--muted);">For platform bookings: the amount received becomes the final booking revenue, and the outstanding balance becomes R0.</small>
+              <small style="color:var(--muted);">The amount received becomes the final booking revenue, and the outstanding balance becomes R0.</small>
             </div>
 
             <div class="form-group">
@@ -1638,10 +1638,12 @@ function openPaymentModal() {
     ).value = "";
 
 
-    const platformBooking = ["booking.com", "airbnb", "lekkeslaap"]
-        .includes(String(currentBooking.booking_source || "").toLowerCase());
-    document.getElementById("finalPayoutGroup").style.display =
-        platformBooking && !currentBooking.final_payout ? "block" : "none";
+   const eligibleBooking = ["booking.com", "airbnb", "lekkeslaap", "private"]
+    .includes(String(currentBooking.booking_source || "").trim().toLowerCase());
+
+document.getElementById("finalPayoutGroup").style.display =
+    eligibleBooking && !currentBooking.final_payout && currentPayments.length === 0
+        ? "block" : "none";
     document.getElementById("finalPayout").checked = false;
 
     document.getElementById(
@@ -1721,12 +1723,13 @@ async function savePayment() {
         alert("This booking has already been finalized."); return;
     }
     if (finalPayout) {
-        if (!["booking.com", "airbnb", "lekkeslaap"].includes(
-            String(currentBooking.booking_source || "").toLowerCase())) {
-            alert("Final payout is only available for platform bookings."); return;
+       if (!["booking.com", "airbnb", "lekkeslaap", "private"].includes(
+    String(currentBooking.booking_source || "").trim().toLowerCase())) {
+    alert("Final payout is not available for this booking source."); return;
+}
         }
         if (currentPayments.length > 0) {
-            alert("A platform final payout must be the only payment for this booking."); return;
+           alert("A final payout must be the only payment for this booking."); return;
         }
         if (amount > bookingTotal + 0.01) {
             alert("Final payout cannot exceed the original booking total."); return;
