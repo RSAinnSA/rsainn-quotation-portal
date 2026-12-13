@@ -1726,7 +1726,6 @@ async function savePayment() {
        if (!["booking.com", "airbnb", "lekkeslaap", "private"].includes(
     String(currentBooking.booking_source || "").trim().toLowerCase())) {
     alert("Final payout is not available for this booking source."); return;
-}
         }
         if (currentPayments.length > 0) {
            alert("A final payout must be the only payment for this booking."); return;
